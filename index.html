@@ -79,15 +79,23 @@
 
   <main>
 
-    <section id="trade">
-      <h2>Semiconductor Trade Dashboard</h2>
-      <p>
-        Explore Singapore's semiconductor imports,
-        exports, major trading partners and
-        historical trade patterns.
-      </p>
-      <p>Data source: UN Comtrade</p>
-    </section>
+    
+<section id="trade">
+  <h2>Semiconductor Trade Dashboard</h2>
+
+  <p>
+    Singapore's top export destinations for
+    HS 854231 (Electronic Integrated Circuits:
+    Processors and Controllers), 2023.
+  </p>
+
+  <p>Data source: UN Comtrade</p>
+
+  <canvas id="tradeChart"></canvas>
+
+  <p id="chartStatus">Loading trade data...</p>
+</section>
+
 
     <section id="network">
       <h2>Social Network Analysis</h2>
@@ -112,6 +120,78 @@
     Singapore Semiconductor Trade Observatory
     <p>Research and data visualisation project</p>
   </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+async function loadTradeChart() {
+  const status = document.getElementById("chartStatus");
+
+  try {
+    const response = await fetch("data/trade_partners.json");
+
+    if (!response.ok) {
+      throw new Error("Unable to load trade data");
+    }
+
+    const data = await response.json();
+
+    const labels = data.map(
+      item => String(item.partner_code)
+    );
+
+    const values = data.map(
+      item => item.trade_value_usd / 1e9
+    );
+
+    new Chart(document.getElementById("tradeChart"), {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Exports (US$ billion)",
+          data: values,
+          backgroundColor: "#247BA0",
+          borderRadius: 5
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        plugins: {
+          title: {
+            display: true,
+            text: "Singapore's Top Semiconductor Export Destinations (2023)"
+          }
+        },
+        scales: {
+          x: {
+            title: {
+              display: true,
+              text: "Export value (US$ billion)"
+            },
+            beginAtZero: true
+          },
+          y: {
+            title: {
+              display: true,
+              text: "Partner country code"
+            }
+          }
+        }
+      }
+    });
+
+    status.textContent = "Data loaded successfully.";
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Error loading trade data.";
+  }
+}
+
+loadTradeChart();
+</script>
 
 </body>
 </html>
