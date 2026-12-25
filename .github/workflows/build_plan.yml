@@ -1,0 +1,29 @@
+
+name: Build Semiconductor Extraction Plan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-plan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build extraction plan
+        run: python build_extraction_plan.py
+
+      - name: Upload extraction plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: semiconductor-extraction-plan
+          path: research_data/extraction_plan.csv
+          retention-days: 30
