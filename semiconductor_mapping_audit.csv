@@ -1,0 +1,60 @@
+hs2017_code,oecd_category,h4_candidate,h4_source_status,h4_review,h5_code,h6_identity_candidate,h6_source_status,h6_review,h6_other_link_count,decision,notes
+854110,Chips,854110,one_to_one,pending_definition_check,854110,854110,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+854121,Chips,854121,one_to_one,pending_definition_check,854121,854121,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+854129,Chips,854129,one_to_one,pending_definition_check,854129,854129,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+854130,Chips,854130,one_to_one,pending_definition_check,854130,854130,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+854160,Chips,854160,one_to_one,pending_definition_check,854160,854160,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+854190,Chips,854190,one_to_one,pending_definition_check,854190,854190,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+854231,Chips,,review_non_1to1,complex_pending,854231,854231,review_non_1to1,pending_definition_check,6,NOT_APPROVED,H4 requires source-level review; broad links are not approved; Identity H6 code exists but additional links; no equivalence assumed
+854232,Chips,,review_non_1to1,complex_pending,854232,854232,review_non_1to1,pending_definition_check,6,NOT_APPROVED,H4 requires source-level review; broad links are not approved; Identity H6 code exists but additional links; no equivalence assumed
+854233,Chips,,review_non_1to1,complex_pending,854233,854233,review_non_1to1,pending_definition_check,6,NOT_APPROVED,H4 requires source-level review; broad links are not approved; Identity H6 code exists but additional links; no equivalence assumed
+854239,Chips,,review_non_1to1,complex_pending,854239,854239,review_non_1to1,pending_definition_check,6,NOT_APPROVED,H4 requires source-level review; broad links are not approved; Identity H6 code exists but additional links; no equivalence assumed
+854290,Chips,854290,one_to_one,pending_definition_check,854290,854290,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+852351,Chips,852351,one_to_one,pending_definition_check,852351,852351,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+852352,Chips,852352,one_to_one,pending_definition_check,852352,852352,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+852359,Chips,852359,one_to_one,pending_definition_check,852359,852359,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+853290,Chips,853290,one_to_one,pending_definition_check,853290,853290,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+853390,Chips,853390,one_to_one,pending_definition_check,853390,853390,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+854140,Photosensitive semiconductor devices,854140,one_to_one,pending_definition_check,854140,,review_non_1to1,complex_pending,10,NOT_APPROVED,H5 code absent from H6 links; inspect splits/redefinitions
+854150,Photosensitive semiconductor devices,854150,one_to_one,pending_definition_check,854150,,review_non_1to1,complex_pending,6,NOT_APPROVED,H5 code absent from H6 links; inspect splits/redefinitions
+252800,Raw materials,252800,one_to_one,pending_definition_check,252800,252800,one_to_one,pending_definition_check,0,NOT_APPROVED,
+280421,Raw materials,280421,one_to_one,pending_definition_check,280421,280421,one_to_one,pending_definition_check,0,NOT_APPROVED,
+280429,Raw materials,280429,one_to_one,pending_definition_check,280429,280429,one_to_one,pending_definition_check,0,NOT_APPROVED,
+280461,Raw materials,280461,one_to_one,pending_definition_check,280461,280461,one_to_one,pending_definition_check,0,NOT_APPROVED,
+280480,Raw materials,280480,one_to_one,pending_definition_check,280480,280480,one_to_one,pending_definition_check,0,NOT_APPROVED,
+281000,Raw materials,281000,one_to_one,pending_definition_check,281000,281000,one_to_one,pending_definition_check,0,NOT_APPROVED,
+281212,Raw materials,,review_non_1to1,complex_pending,281212,281212,one_to_one,pending_definition_check,0,NOT_APPROVED,H4 requires source-level review; broad links are not approved
+282560,Raw materials,282560,one_to_one,pending_definition_check,282560,282560,one_to_one,pending_definition_check,0,NOT_APPROVED,
+283325,Raw materials,283325,one_to_one,pending_definition_check,283325,283325,one_to_one,pending_definition_check,0,NOT_APPROVED,
+284011,Raw materials,284011,one_to_one,pending_definition_check,284011,284011,one_to_one,pending_definition_check,0,NOT_APPROVED,
+284019,Raw materials,284019,one_to_one,pending_definition_check,284019,284019,one_to_one,pending_definition_check,0,NOT_APPROVED,
+284920,Raw materials,284920,one_to_one,pending_definition_check,284920,284920,one_to_one,pending_definition_check,0,NOT_APPROVED,
+285000,Raw materials,285000,one_to_one,pending_definition_check,285000,285000,one_to_one,pending_definition_check,0,NOT_APPROVED,
+811292,Raw materials,811292,one_to_one,pending_definition_check,811292,811292,review_non_1to1,pending_definition_check,2,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+811299,Raw materials,811299,one_to_one,pending_definition_check,811299,811299,review_non_1to1,pending_definition_check,2,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+841459,Manufacturing equipment,841459,one_to_one,pending_definition_check,841459,841459,review_non_1to1,pending_definition_check,13,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+841950,Manufacturing equipment,841950,one_to_one,pending_definition_check,841950,841950,review_non_1to1,pending_definition_check,13,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+842129,Manufacturing equipment,842129,one_to_one,pending_definition_check,842129,842129,review_non_1to1,pending_definition_check,13,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+842139,Manufacturing equipment,842139,one_to_one,pending_definition_check,842139,842139,review_non_1to1,pending_definition_check,15,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+842199,Manufacturing equipment,842199,one_to_one,pending_definition_check,842199,842199,review_non_1to1,pending_definition_check,14,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+903082,Manufacturing equipment,,review_non_1to1,complex_pending,903082,903082,review_non_1to1,pending_definition_check,15,NOT_APPROVED,H4 requires source-level review; broad links are not approved; Identity H6 code exists but additional links; no equivalence assumed
+903084,Manufacturing equipment,,review_non_1to1,complex_pending,903084,903084,review_non_1to1,pending_definition_check,15,NOT_APPROVED,H4 requires source-level review; broad links are not approved; Identity H6 code exists but additional links; no equivalence assumed
+903300,Manufacturing equipment,,review_non_1to1,complex_pending,903300,903300,review_non_1to1,pending_definition_check,15,NOT_APPROVED,H4 requires source-level review; broad links are not approved; Identity H6 code exists but additional links; no equivalence assumed
+900699,Manufacturing equipment,900699,one_to_one,pending_definition_check,900699,900699,review_non_1to1,pending_definition_check,13,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+848610,Manufacturing equipment,848610,one_to_one,pending_definition_check,848610,848610,review_non_1to1,pending_definition_check,13,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+848620,Manufacturing equipment,848620,one_to_one,pending_definition_check,848620,848620,review_non_1to1,pending_definition_check,13,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+848630,Manufacturing equipment,848630,one_to_one,pending_definition_check,848630,848630,review_non_1to1,pending_definition_check,13,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+848640,Manufacturing equipment,848640,one_to_one,pending_definition_check,848640,848640,review_non_1to1,pending_definition_check,13,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+848690,Manufacturing equipment,848690,one_to_one,pending_definition_check,848690,848690,review_non_1to1,pending_definition_check,13,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+900120,Foundry inputs,900120,one_to_one,pending_definition_check,900120,900120,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+900190,Foundry inputs,900190,one_to_one,pending_definition_check,900190,900190,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+900219,Foundry inputs,900219,one_to_one,pending_definition_check,900219,900219,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+900220,Foundry inputs,900220,one_to_one,pending_definition_check,900220,900220,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+900290,Foundry inputs,900290,one_to_one,pending_definition_check,900290,900290,review_non_1to1,pending_definition_check,6,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+901210,Foundry inputs,901210,one_to_one,pending_definition_check,901210,901210,review_non_1to1,pending_definition_check,13,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+901290,Foundry inputs,901290,one_to_one,pending_definition_check,901290,901290,review_non_1to1,pending_definition_check,13,NOT_APPROVED,Identity H6 code exists but additional links; no equivalence assumed
+903141,Foundry inputs,,review_non_1to1,complex_pending,903141,903141,review_non_1to1,pending_definition_check,15,NOT_APPROVED,H4 requires source-level review; broad links are not approved; Identity H6 code exists but additional links; no equivalence assumed
+370130,Wafer inputs,370130,one_to_one,pending_definition_check,370130,370130,one_to_one,pending_definition_check,0,NOT_APPROVED,
+370199,Wafer inputs,370199,one_to_one,pending_definition_check,370199,370199,one_to_one,pending_definition_check,0,NOT_APPROVED,
+370790,Wafer inputs,370790,one_to_one,pending_definition_check,370790,370790,one_to_one,pending_definition_check,0,NOT_APPROVED,
+381800,Silicon wafers,381800,one_to_one,pending_definition_check,381800,381800,one_to_one,pending_definition_check,0,NOT_APPROVED,
