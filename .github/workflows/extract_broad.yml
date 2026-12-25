@@ -1,0 +1,60 @@
+
+name: Extract Broad Semiconductor Trade Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "Reporting year (2012-2025)"
+        required: true
+        type: choice
+        options:
+          - "2023"
+          - "2012"
+          - "2013"
+          - "2014"
+          - "2015"
+          - "2016"
+          - "2017"
+          - "2018"
+          - "2019"
+          - "2020"
+          - "2021"
+          - "2022"
+          - "2024"
+          - "2025"
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requests
+        run: python -m pip install requests
+
+      - name: Extract Comtrade data
+        env:
+          COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+          EXTRACTION_YEAR: ${{ inputs.year }}
+        run: python extract_broad_historical.py
+
+      - name: Upload raw data and validation manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semiconductor-raw-${{ inputs.year }}
+          path: research_data/${{ inputs.year }}/
+          retention-days: 30
+          if-no-files-found: warn
