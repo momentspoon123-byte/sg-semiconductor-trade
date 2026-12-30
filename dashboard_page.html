@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Singapore Semiconductor Trade Observatory</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#172b4d;background:#f4f7fb;--blue:#257de0;--orange:#f47230;--aqua:#00b894;--yellow:#f2a600;--red:#ec4647;--ink2:#56697f;--line:#dfe6ee}
+*{box-sizing:border-box}body{margin:0}
+header{background:#102a43;color:#fff;padding:32px 20px;text-align:center}header h1{margin:0 0 9px;font-size:clamp(24px,3vw,34px)}header p{margin:0;color:#cbd8e6}
+[role=tablist]{background:#183b56;padding:0 12px;display:flex;justify-content:center;flex-wrap:wrap}
+[role=tab]{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#dbe6f0;font:600 15px Arial,sans-serif;padding:15px 16px 12px;cursor:pointer}
+[role=tab]:hover{color:#fff;background:#ffffff14}[role=tab][aria-selected=true]{color:#fff;border-color:#7db8f5}
+:focus-visible{outline:3px solid #7db8f5;outline-offset:2px}
+main{max-width:1170px;margin:24px auto;padding:0 18px}[hidden]{display:none!important}
+.panel{background:#fff;border-radius:12px;padding:24px;margin-bottom:18px;min-width:0}
+h2{margin:0 0 10px;font-size:23px}h3{margin:0 0 6px;font-size:18px}
+.muted{color:var(--ink2);font-size:14px;line-height:1.55;margin:6px 0 12px;max-width:80ch}
+.notice{background:#fff6e2;padding:13px 16px;border-radius:8px;font-size:13px;line-height:1.6;margin:16px 0 0}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:13px;margin-top:18px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}
+select{width:100%;border:1px solid #b9c7d6;background:#fff;border-radius:7px;padding:11px 9px;color:#172b4d;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border-radius:12px;padding:19px}.kpi span,.kpi small{font-size:13px;color:var(--ink2);line-height:1.45}.kpi small{display:block}.kpi strong{display:block;font-size:26px;margin:7px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.chart{height:330px;position:relative;min-width:0}.tall{height:430px}
+.scroll{overflow:auto;max-height:440px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{background:#f2f6fa;position:sticky;top:0}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.sg td{background:#eaf3fd;font-weight:700}
+.bar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.bar button{border:1px solid #b9c7d6;background:#fff;border-radius:7px;padding:10px 13px;color:#172b4d;cursor:pointer;font-size:14px}.bar button:hover{background:#eef5fa}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:8px 0}.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#net svg{width:100%;height:auto;display:block}#net text{font:13px Arial,sans-serif;fill:#172b4d}#net g[tabindex]{cursor:pointer}
+#tip{position:fixed;pointer-events:none;background:#172b4d;color:#fff;font-size:13px;line-height:1.5;padding:8px 11px;border-radius:6px;max-width:270px;z-index:9}
+footer{text-align:center;padding:22px;color:var(--ink2);font-size:13px;line-height:1.6}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.panel{padding:17px}[role=tab]{padding:12px 10px 9px;font-size:14px}}
+</style></head><body>
+<header><h1>Singapore Semiconductor Trade Observatory</h1><p>Trade, network and gravity analysis from 2012</p></header>
+<div role="tablist" aria-label="Views"><button role="tab" id="t-trade" aria-controls="trade">Trade</button><button role="tab" id="t-network" aria-controls="network">Network</button><button role="tab" id="t-gravity" aria-controls="gravity">Gravity</button><button role="tab" id="t-combined" aria-controls="combined">Combined</button></div>
+<main>
+<section id="trade" role="tabpanel" aria-labelledby="t-trade">
+ <div class="panel"><h2>Singapore's semiconductor trade</h2><p class="muted">Trade reported by Singapore in selected semiconductor products. Source: UN Comtrade.</p>
+  <div class="notice"><strong>Provisional research data.</strong> Product codes were revised in 2018 and 2022, so changes around those years may partly reflect new definitions. Values are nominal US dollars and include goods that pass through Singapore. Do not publish until authorised.</div>
+  <div class="filters"><div><label for="year">Year</label><select id="year"></select></div><div><label for="basket">Product basket</label><select id="basket"></select></div><div><label for="hs">Product (HS code)</label><select id="hs"></select></div><div><label for="flow">Trade flow</label><select id="flow"><option value="both">Imports and exports</option><option value="X">Exports</option><option value="M">Imports</option></select></div><div><label for="partner">Trading partner</label><select id="partner"></select></div></div></div>
+ <div class="kpis"><div class="kpi"><span>Exports (US$)</span><strong id="k-x">–</strong></div><div class="kpi"><span>Imports (US$)</span><strong id="k-m">–</strong></div><div class="kpi"><span>Trading partners</span><strong id="k-p">–</strong></div></div>
+ <div class="two"><div class="panel"><h3>Annual trade values</h3><div class="chart"><canvas id="trend"></canvas></div></div><div class="panel"><h3 id="rank-h">Top trading partners</h3><div class="chart"><canvas id="ranking"></canvas></div></div></div>
+ <div class="panel"><div class="bar"><div><h3>Trade by partner</h3><p class="muted" id="count"></p></div><button id="csv">Download filtered CSV</button></div><div class="scroll"><table><thead><tr><th>Year</th><th>Partner</th><th>Flow</th><th class="n">Trade value (US$)</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</section>
+<section id="network" role="tabpanel" aria-labelledby="t-network" hidden>
+ <div class="panel"><h2>Where Singapore sits in the global trade network</h2><p class="muted">Each country is a node and each export flow a link, using every country's trade rather than Singapore's alone. Source: CEPII BACI, HS 2012 codes throughout.</p><div class="filters"><div><label for="n-year">Year</label><select id="n-year"></select></div><div><label for="n-basket">Product basket</label><select id="n-basket"></select></div></div></div>
+ <div class="kpis" id="n-kpi"></div>
+ <div class="panel"><h3 id="net-h">Largest trade flows</h3><p class="muted">The 60 largest flows among the 20 biggest traders, plus Singapore. Thicker lines mean more trade. Point at or tab to a country to see only its links.</p><div class="legend"><span><i style="background:var(--blue)"></i>Exports from the highlighted country</span><span><i style="background:var(--orange)"></i>Imports into it</span><span><i style="background:#c6d0db"></i>Other flows</span></div><div id="net"></div></div>
+ <div class="two"><div class="panel"><h3>Singapore's world rank over time</h3><p class="muted">1 is the highest rank.</p><div class="chart"><canvas id="n-rank"></canvas></div></div>
+ <div class="panel"><h3>What the measures mean</h3><p class="muted"><strong>Exports and imports</strong> rank countries by total value traded.</p><p class="muted"><strong>PageRank</strong> is high when a country buys from many sellers, especially sellers that are themselves large markets.</p><p class="muted"><strong>Betweenness</strong> is high when a country lies on the strongest trade routes between others: a bridge or hub.</p><p class="muted"><strong>Trading group</strong> marks countries that trade more with each other than with the rest.</p><p class="muted">Singapore and Hong Kong handle many goods made elsewhere, so a high rank shows a role in trade, not necessarily in production.</p></div></div>
+ <div class="panel"><h3>Country measures</h3><div class="scroll"><table><thead><tr><th>Country</th><th class="n">Exports US$bn</th><th class="n">Imports US$bn</th><th class="n">Partners</th><th class="n">PageRank (rank)</th><th class="n">Betweenness (rank)</th><th class="n">Trading group</th></tr></thead><tbody id="n-rows"></tbody></table></div></div>
+</section>
+<section id="gravity" role="tabpanel" aria-labelledby="t-gravity" hidden>
+ <div class="panel"><h2>Does Singapore trade more than expected?</h2><p class="muted">The gravity model predicts trade between two countries from distance, shared borders, language and trade agreements, after allowing for how much each country exports and imports in total. Singapore's total is matched by design, so the results show which partners get more or less than their expected share, not whether Singapore trades too much overall.</p><div class="filters"><div><label for="g-year">Year</label><select id="g-year"></select></div><div><label for="g-basket">Product basket</label><select id="g-basket"></select></div><div><label for="g-flow">Singapore's trade</label><select id="g-flow"><option value="X">Exports</option><option value="M">Imports</option></select></div></div></div>
+ <div class="kpis" id="g-kpi"></div>
+ <div class="panel"><h3 id="gap-h">Actual compared with predicted trade</h3><p class="muted">The 15 partners with the largest predicted trade. Bars to the right mean more trade than the model expects.</p><div class="chart tall"><canvas id="g-gap"></canvas></div></div>
+ <div class="two"><div class="panel"><h3>Distance effect by year</h3><p class="muted">Change in trade (%) for a 1% increase in distance, all countries. Shaded area: 95% confidence interval.</p><div class="chart"><canvas id="g-dist"></canvas></div></div>
+ <div class="panel"><h3>Model estimates, all years</h3><div class="scroll"><table><thead><tr><th>Variable</th><th class="n">PPML (main)</th><th class="n">OLS</th><th class="n">Gamma</th></tr></thead><tbody id="g-est"></tbody></table></div><p class="muted" id="g-note"></p></div></div>
+ <div class="panel"><h3>Actual and predicted trade by partner</h3><div class="scroll"><table><thead><tr><th>Partner</th><th class="n">Actual US$m</th><th class="n">Predicted US$m</th><th class="n">Actual ÷ predicted</th></tr></thead><tbody id="g-rows"></tbody></table></div></div>
+</section>
+<section id="combined" role="tabpanel" aria-labelledby="t-combined" hidden>
+ <div class="panel"><h2>Are Singapore's strongest ties with the network's central countries?</h2><p class="muted">Each dot is a trading partner. Further right means more central in the world network. Higher means more trade with Singapore than the gravity model expects.</p><div class="filters"><div><label for="c-year">Year</label><select id="c-year"></select></div><div><label for="c-basket">Product basket</label><select id="c-basket"></select></div><div><label for="c-flow">Singapore's trade</label><select id="c-flow"><option value="X">Exports</option><option value="M">Imports</option></select></div></div></div>
+ <div class="panel"><div class="chart" style="height:480px"><canvas id="c-plot"></canvas></div></div>
+ <div class="two"><div class="panel"><h3>Central, and above expected</h3><p class="muted">Hubs that take a larger share of Singapore's trade than the model expects.</p><div id="c-hi"></div></div><div class="panel"><h3>Central, but below expected</h3><p class="muted">Hubs where Singapore trades less than the model expects. Worth a closer look.</p><div id="c-lo"></div></div></div>
+</section>
+<p id="err" class="notice" role="alert" hidden></p>
+</main><footer>Sources: UN Comtrade; CEPII BACI and Gravity databases (Etalab 2.0 licence)<br>Taiwan is recorded by UN Comtrade as "Other Asia, nes" (code 490). Provisional research display.</footer>
+<div id="tip" hidden></div>
+<script>
+const $=id=>document.getElementById(id),C={blue:'#257de0',orange:'#f47230',aqua:'#00b894',yellow:'#f2a600',red:'#ec4647'};
+const HS={854231:'Processors and controllers',854232:'Memories',854233:'Amplifiers',854239:'Other integrated circuits',854290:'Parts of integrated circuits',854110:'Diodes',854121:'Transistors under 1 W',854129:'Other transistors',854130:'Thyristors, diacs, triacs',854160:'Piezoelectric crystals',854190:'Parts of semiconductor devices',848610:'Wafer-making machines',848620:'Chip-making machines',848640:'Other machines, Chapter 84 note',848690:'Parts for these machines'};
+const BASK={core:'Core semiconductor',specialised_equipment:'Specialised equipment'},inB=(h,b)=>(h[0]+h[1]+h[2]+h[3]==='8486')===(b!=='core');
+const money=v=>v>=1e12?'$'+(v/1e12).toFixed(2)+'tn':v>=1e9?'$'+(v/1e9).toFixed(2)+'bn':v>=1e6?'$'+(v/1e6).toFixed(1)+'m':'$'+Math.round(v).toLocaleString('en-US');
+const short=s=>s.replace(/ \(.*/,'').replace(/,.*/,''),ord=n=>n+(['th','st','nd','rd'][(n%100>>3^1&&n%10)]||'th'),times=v=>v<.1?v.toFixed(2)+'×':v<10?v.toFixed(1)+'×':Math.round(v)+'×';
+const charts={};function draw(id,cfg){charts[id]?.destroy();cfg.options={maintainAspectRatio:false,animation:false,...cfg.options};charts[id]=new Chart($(id),cfg)}
+function opts(id,list,val){$(id).replaceChildren(...list.map(([v,t])=>new Option(t,v)));if(val!=null)$(id).value=val}
+function fill(id,rows){$(id).replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');if(r.sg)tr.className='sg';r.c.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i>=(r.t??1))td.className='n';tr.append(td)});return tr}))}
+function kpis(id,list){$(id).replaceChildren(...list.map(([a,b,c])=>{const d=document.createElement('div');d.className='kpi';for(const[t,x]of[['span',a],['strong',b],['small',c]]){const e=document.createElement(t);e.textContent=x;d.append(e)}return d}))}
+const grid={color:'#e8edf3'},yb=t=>({beginAtZero:true,grid,title:{display:true,text:t}});
+let T,N,G,view=[];
+/* ---------- Trade ---------- */
+function trade(){const y=$('year').value,b=$('basket').value,h=$('hs').value,f=$('flow').value,p=$('partner').value;
+ const base=T.rows.filter(r=>inB(r[2],b)&&(h==='all'||r[2]===h)&&(p==='all'||r[3]==p));
+ view=base.filter(r=>(y==='all'||r[0]==y)&&(f==='both'||r[1]===f));
+ const sum=(a,fl)=>a.reduce((s,r)=>s+(r[1]===fl?r[4]:0),0);
+ $('k-x').textContent=f==='M'?'Not selected':money(sum(view,'X'));$('k-m').textContent=f==='X'?'Not selected':money(sum(view,'M'));$('k-p').textContent=new Set(view.map(r=>r[3])).size;
+ const ys=[...new Set(T.rows.map(r=>r[0]))].sort(),line=(l,fl,c)=>({label:l,data:ys.map(q=>base.reduce((s,r)=>s+(r[0]===q&&r[1]===fl?r[4]:0),0)/1e9),borderColor:c,backgroundColor:c,borderWidth:2,pointRadius:4});
+ draw('trend',{type:'line',data:{labels:ys,datasets:[...(f!=='M'?[line('Exports','X',C.blue)]:[]),...(f!=='X'?[line('Imports','M',C.orange)]:[])]},options:{interaction:{mode:'index',intersect:false},plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': US$'+c.parsed.y.toFixed(2)+'bn'}}},scales:{x:{grid:{display:false}},y:yb('US$ billion')}}});
+ const a={};for(const r of view)a[r[3]]=(a[r[3]]||0)+r[4];const top=Object.entries(a).sort((m,n)=>n[1]-m[1]).slice(0,10);
+ $('rank-h').textContent='Top trading partners ('+(y==='all'?'all years':y)+')';
+ draw('ranking',{type:'bar',data:{labels:top.map(q=>short(T.partners[q[0]])),datasets:[{label:'US$ billion',data:top.map(q=>q[1]/1e9),backgroundColor:C.blue,borderRadius:4,maxBarThickness:18}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:yb('US$ billion'),y:{grid:{display:false}}}}});
+ const g={};for(const r of view){const k=r[0]+'|'+r[3]+'|'+r[1];g[k]=(g[k]||0)+r[4]}const l=Object.entries(g).sort((m,n)=>n[1]-m[1]);
+ $('count').textContent=l.length.toLocaleString()+' rows'+(l.length>250?', largest 250 shown. The download has everything, by HS code.':'. The download splits them by HS code.');
+ fill('rows',l.slice(0,250).map(([k,v])=>{const[q,c,fl]=k.split('|');return{t:3,c:[q,T.partners[c],fl==='X'?'Export':'Import',v.toLocaleString('en-US')]}}))}
+function csv(){const q=v=>'"'+String(v).replaceAll('"','""')+'"',t=['year,hs_revision,flow,hs_code,product,partner_code,partner,usd',...view.map(r=>[r[0],T.revisions[r[0]],r[1],r[2],HS[r[2]],r[3],T.partners[r[3]],r[4]].map(q).join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='singapore_semiconductor_trade.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+/* ---------- Network ---------- */
+const ORDER='JPN KOR TWN CHN HKG PHL VNM THA MYS SGP IDN IND ISR TUR HUN CZE POL AUT ITA CHE DEU NLD BEL FRA ESP PRT GBR IRL SWE CRI MEX CAN USA'.split(' ');
+function network(){const y=$('n-year').value,b=$('n-basket').value,s=N.slices[b+'|'+y],sg=s.nodes.find(n=>n.id==='SGP');
+ kpis('n-kpi',[['Export rank',ord(sg.rank_exports),'of '+s.countries+' countries, by value'],['Import rank',ord(sg.rank_imports),'of '+s.countries+' countries, by value'],['PageRank',ord(sg.rank_pagerank),'importance as a market'],['Betweenness',ord(sg.rank_betweenness),'role as a bridge']]);
+ $('net-h').textContent='Largest trade flows, '+y;
+ const ids=[...new Set(s.nodes.slice(0,20).map(n=>n.id).concat('SGP'))].sort((a,c)=>(ORDER.indexOf(a)+99)%99-(ORDER.indexOf(c)+99)%99||a.localeCompare(c));
+ const W=900,H=570,R=225,pos={};ids.forEach((id,i)=>{const t=2*Math.PI*i/ids.length-Math.PI/2;pos[id]=[W/2+R*Math.cos(t),H/2+R*Math.sin(t),t]});
+ const by=Object.fromEntries(s.nodes.map(n=>[n.id,n])),mx=Math.max(...s.edges.map(e=>e[2])),mt=Math.max(...s.nodes.map(n=>n.total));
+ const el=(n,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);return e};
+ const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'group','aria-label':'Trade network. The table below lists the same countries.'}),L=el('g',{}),paths=[];
+ for(const[a,c,v]of s.edges){const p=pos[a],q=pos[c],k=.32,cx=W/2+((p[0]+q[0])/2-W/2)*k,cy=H/2+((p[1]+q[1])/2-H/2)*k,nx=(q[1]-p[1])*.05,ny=(p[0]-q[0])*.05;
+  const e=el('path',{d:`M${p[0]},${p[1]}Q${cx+nx},${cy+ny} ${q[0]},${q[1]}`,fill:'none','stroke-width':Math.max(1.2,16*Math.sqrt(v/mx)),'stroke-linecap':'round'});
+  e.onmousemove=m=>tip(m,`${short(N.names[a])} to ${short(N.names[c])}: ${money(v)}`);e.onmouseleave=untip;paths.push([e,a,c]);L.append(e)}
+ svg.append(L);
+ const paint=f=>{for(const[e,a,c]of paths){const on=a===f||c===f;e.setAttribute('stroke',a===f?C.blue:c===f?C.orange:'#c6d0db');e.setAttribute('stroke-opacity',on?.8:.35);if(on)L.append(e)}};
+ for(const id of ids){const[x,yy,t]=pos[id],n=by[id],r=5+17*Math.sqrt(n.total/mt),g=el('g',{tabindex:0,role:'img','aria-label':`${N.names[id]}: exports ${money(n.exports)}, imports ${money(n.imports)}`});
+  g.append(el('circle',{cx:x,cy:yy,r,fill:id==='SGP'?C.blue:'#5d7087',stroke:'#fff','stroke-width':2}));
+  const c=Math.cos(t),tx=el('text',{x:x+(r+8)*c,y:yy+(r+13)*Math.sin(t)+4,'text-anchor':c>.15?'start':c<-.15?'end':'middle'});if(id==='SGP')tx.style.fontWeight=700;tx.textContent=short(N.names[id]);g.append(tx);
+  g.onmousemove=m=>{paint(id);tip(m,`${N.names[id]}\nExports ${money(n.exports)}\nImports ${money(n.imports)}`)};g.onmouseleave=()=>{paint('SGP');untip()};g.onfocus=()=>paint(id);g.onblur=()=>paint('SGP');svg.append(g)}
+ $('net').replaceChildren(svg);paint('SGP');
+ const all=N.years.map(q=>N.slices[b+'|'+q].nodes.find(n=>n.id==='SGP'));
+ draw('n-rank',{type:'line',data:{labels:N.years,datasets:[['Exports','rank_exports',C.blue],['Imports','rank_imports',C.orange],['PageRank','rank_pagerank',C.aqua],['Betweenness','rank_betweenness',C.yellow]].map(([l,k,c])=>({label:l,data:all.map(n=>n[k]),borderColor:c,backgroundColor:c,borderWidth:2,pointRadius:4}))},options:{interaction:{mode:'index',intersect:false},scales:{x:{grid:{display:false}},y:{reverse:true,min:1,grid,ticks:{precision:0},title:{display:true,text:'World rank'}}}}});
+ fill('n-rows',s.nodes.map(n=>({sg:n.id==='SGP',c:[N.names[n.id],(n.exports/1e9).toFixed(1),(n.imports/1e9).toFixed(1),n.partners,n.pagerank.toFixed(3)+' ('+n.rank_pagerank+')',n.betweenness.toFixed(3)+' ('+n.rank_betweenness+')',n.group+1]})))}
+function tip(m,t){const e=$('tip');e.hidden=false;e.style.whiteSpace='pre-line';e.textContent=t;e.style.left=Math.min(m.clientX+14,innerWidth-280)+'px';e.style.top=m.clientY+14+'px'}function untip(){$('tip').hidden=true}
+/* ---------- Gravity ---------- */
+const l2=v=>Math.max(-5,Math.min(5,Math.log2(v))),xt={callback:v=>Number.isInteger(v)?(v<0?'1/'+2**-v:2**v)+'×':''};
+function gravity(){const y=$('g-year').value,b=$('g-basket').value,f=$('g-flow').value,m=G.models[b],e=m.estimates,bd=e.PPML.ln_dist[0],r=G.singapore[`${b}|${f}|${y}`];
+ const pct=v=>(v>0?'+':'−')+Math.abs(v).toFixed(0)+'%',ex=v=>v?pct((Math.exp(v[0])-1)*100):'n/a',big=r.slice(0,15).filter(q=>q[1]>0),o=[...big].sort((a,c)=>c[1]/c[2]-a[1]/a[2]);
+ kpis('g-kpi',[['If distance doubles',pct((2**bd-1)*100),'trade between two countries, all else equal'],['With a trade agreement',ex(e.PPML.rta),'an association, not proof of cause'],['Most above expected',short(G.names[o[0][0]]),times(o[0][1]/o[0][2])+' predicted trade'],['Most below expected',short(G.names[o.at(-1)[0]]),times(o.at(-1)[1]/o.at(-1)[2])+' predicted trade']]);
+ $('gap-h').textContent=`Singapore's ${f==='X'?'exports to':'imports from'} each partner, actual ÷ predicted, ${y}`;
+ draw('g-gap',{type:'bar',data:{labels:o.map(q=>short(G.names[q[0]])),datasets:[{data:o.map(q=>l2(q[1]/q[2])),backgroundColor:o.map(q=>q[1]>=q[2]?C.blue:C.red),borderRadius:4,maxBarThickness:18}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const q=o[c.dataIndex];return `${times(q[1]/q[2])} predicted (actual ${money(q[1]*1e6)}, predicted ${money(q[2]*1e6)})`}}}},scales:{x:{grid,ticks:xt,suggestedMin:-1,suggestedMax:1,title:{display:true,text:'Actual ÷ predicted (each step doubles)'}},y:{grid:{display:false}}}}});
+ const d=G.years.map(q=>G.distance_by_year[b][q]);
+ draw('g-dist',{type:'line',data:{labels:G.years,datasets:[{label:'Distance effect',data:d.map(q=>q[0]),borderColor:C.blue,backgroundColor:C.blue,borderWidth:2,pointRadius:4},{data:d.map(q=>q[0]+1.96*q[1]),borderWidth:0,pointRadius:0},{data:d.map(q=>q[0]-1.96*q[1]),borderWidth:0,pointRadius:0,backgroundColor:'#257de026',fill:1}]},options:{interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{filter:c=>c.datasetIndex===0,callbacks:{label:c=>`${d[c.dataIndex][0].toFixed(2)} (standard error ${d[c.dataIndex][1].toFixed(2)})`}}},scales:{x:{grid:{display:false}},y:{grid,suggestedMax:0,title:{display:true,text:'Elasticity'}}}}});
+ const cell=(k,v)=>e[k]&&e[k][v]?e[k][v][0].toFixed(2)+' ('+e[k][v][1].toFixed(2)+')':'n/a';
+ fill('g-est',[['ln_dist','Distance (log)'],['contig','Shared border'],['comlang_off','Shared official language'],['rta','Trade agreement']].map(([v,t])=>({c:[t,cell('PPML',v),cell('OLS',v),cell('Gamma',v)]})));
+ $('g-note').textContent=`Standard errors in brackets, clustered by country pair. All models include exporter-year and importer-year fixed effects. PPML uses ${m.n_ppml.toLocaleString()} observations including zeros; OLS and Gamma use the ${m.n_positive.toLocaleString()} with positive trade. Distance, language and agreement data end in ${G.gravity_last_year} and are held constant after that, so newer agreements are not captured.`;
+ fill('g-rows',r.map(q=>({c:[G.names[q[0]],Math.round(q[1]).toLocaleString(),Math.round(q[2]).toLocaleString(),times(q[1]/q[2])]})))}
+/* ---------- Combined ---------- */
+const labels={id:'labels',afterDatasetsDraw(ch){const x=ch.ctx;x.save();x.font='12px Arial';x.fillStyle='#172b4d';const used=[];ch.getDatasetMeta(0).data.forEach((p,i)=>{const t=ch.data.datasets[0].data[i].n,w=x.measureText(t).width;for(const[dx,dy]of[[9,4],[-w-9,4],[-w/2,-11],[-w/2,20]]){const a=[p.x+dx,p.y+dy-11,w,14];if(a[0]>ch.chartArea.left&&a[0]+w<ch.chartArea.right&&a[1]>ch.chartArea.top&&a[1]+14<ch.chartArea.bottom&&!used.some(u=>a[0]<u[0]+u[2]&&u[0]<a[0]+a[2]&&a[1]<u[1]+u[3]&&u[1]<a[1]+a[3])){x.fillText(t,p.x+dx,p.y+dy);used.push(a);break}}});x.restore()}};
+function combined(){const y=$('c-year').value,b=$('c-basket').value,f=$('c-flow').value,n=Object.fromEntries(N.slices[b+'|'+y].nodes.map(q=>[q.id,q]));
+ const pts=G.singapore[`${b}|${f}|${y}`].filter(q=>n[q[0]]&&q[1]>0).map(q=>({x:n[q[0]].pagerank,y:l2(q[1]/q[2]),r:q[1]/q[2],n:short(G.names[q[0]]),a:q[1],k:n[q[0]].rank_pagerank})).sort((a,c)=>c.x-a.x);
+ draw('c-plot',{type:'scatter',data:{datasets:[{data:pts,backgroundColor:C.blue,borderColor:'#fff',borderWidth:2,pointRadius:7,pointHoverRadius:9}]},plugins:[labels],options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const p=c.raw;return `${p.n}: PageRank ${ord(p.k)}, ${times(p.r)} predicted, ${money(p.a*1e6)} actual`}}}},scales:{x:{type:'logarithmic',grid,title:{display:true,text:'Centrality in the world network (PageRank, log scale)'},ticks:{maxTicksLimit:6}},y:{grid:{color:c=>c.tick.value===0?'#5d7087':'#e8edf3'},ticks:{...xt,stepSize:1},title:{display:true,text:'Actual ÷ predicted trade with Singapore'}}}}});
+ const list=(id,a)=>{const u=document.createElement('table'),t=document.createElement('tbody');t.id=id+'t';u.append(t);$(id).replaceChildren(u);fill(id+'t',a.length?a.map(p=>({c:[p.n,times(p.r)+' predicted']})):[{c:['None this year']}])},c=pts.filter(p=>p.k<=16);
+ list('c-hi',c.filter(p=>p.r>=1).sort((a,q)=>q.r-a.r));list('c-lo',c.filter(p=>p.r<1).sort((a,q)=>a.r-q.r))}
+/* ---------- Start ---------- */
+const render={trade,network,gravity,combined},tabs=[...document.querySelectorAll('[role=tab]')];
+function show(id,focus){if(!render[id])id='trade';for(const t of tabs){const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$(t.getAttribute('aria-controls')).hidden=!on;if(on&&focus)t.focus()}history.replaceState(null,'','#'+id);render[id]()}
+tabs.forEach((t,i)=>{t.onclick=()=>show(t.getAttribute('aria-controls'));t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d)show(tabs[(i+d+tabs.length)%tabs.length].getAttribute('aria-controls'),true)}});
+const get=async f=>{const r=await fetch('data/'+f);if(!r.ok)throw Error(f+': HTTP '+r.status);return r.json()};
+(async()=>{try{[T,N,G]=await Promise.all(['dashboard_trade_data.json','network.json','gravity.json'].map(get));
+ const ys=[...new Set(T.rows.map(r=>r[0]))].sort().reverse(),wy=[...N.years].reverse().map(y=>[y,y===N.years.at(-1)?y+' (provisional)':y]),bs=Object.entries(BASK);
+ opts('year',[['all','All years'],...ys.map(y=>[y,y])],2023);for(const p of ['','n-','g-','c-']){opts(p+'basket',bs,'core');if(p)opts(p+'year',wy,2023)}
+ opts('partner',[['all','All partners'],...Object.entries(T.partners).sort((a,b)=>a[1].localeCompare(b[1]))],'all');
+ const hs=()=>opts('hs',[['all','All products in basket'],...Object.entries(HS).filter(([h])=>inB(h,$('basket').value)).map(([h,t])=>[h,h+' '+t])],'all');hs();$('basket').addEventListener('change',hs);
+ for(const s of document.querySelectorAll('select'))s.addEventListener('change',()=>render[s.closest('[role=tabpanel]').id]());$('csv').onclick=csv;show(location.hash.slice(1))}
+ catch(e){console.error(e);$('err').hidden=false;$('err').textContent='The dashboard data could not be loaded ('+e.message+'). Check that the data folder has all three files.'}})();
+</script></body></html>
