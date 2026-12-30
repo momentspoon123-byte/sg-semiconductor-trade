@@ -1,0 +1,71 @@
+name: Build network and gravity analysis
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-analysis
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install packages
+        run: python -m pip install -r analysis/requirements.txt
+
+      - name: 1. Rebuild Singapore trade data (adds Taiwan)
+        env:
+          COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+        run: python analysis/1_singapore_trade.py
+
+      - name: Download CEPII data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p source_data
+          get() {
+            # First look for a copy you uploaded to a release called source-data.
+            if gh release download source-data --pattern "$1" --dir source_data 2>/dev/null; then
+              echo "Using $1 from your source-data release"
+            else
+              curl --fail --location --retry 3 --output "source_data/$1" "$2" || {
+                echo "::error::CEPII refused the download of $1. Download it in your own browser from cepii.fr, attach it to a GitHub release tagged source-data, then run this workflow again."
+                exit 1
+              }
+            fi
+            python -c "import sys,zipfile; sys.exit(not zipfile.is_zipfile(sys.argv[1]))" "source_data/$1" || {
+              echo "::error::$1 is not a valid zip file. Download it in your own browser from cepii.fr, attach it to a GitHub release tagged source-data, then run this workflow again."
+              exit 1
+            }
+          }
+          get BACI_HS12_V202601.zip https://www.cepii.fr/DATA_DOWNLOAD/baci/data/BACI_HS12_V202601.zip
+          get Gravity_csv_V202211.zip https://www.cepii.fr/DATA_DOWNLOAD/gravity/data/Gravity_csv_V202211.zip
+
+      - name: 2. Build world trade panel
+        run: python analysis/2_world_panel.py
+
+      - name: 3. Network analysis
+        run: python analysis/3_network.py
+
+      - name: 4. Gravity model
+        run: python analysis/4_gravity.py
+
+      - name: Save results to the review branch (live site is not touched)
+        run: |
+          cp analysis/page/index.html index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B analysis-review
+          git add index.html data/dashboard_trade_data.json data/network.json data/gravity.json
+          git commit -m "Add Taiwan, network and gravity analysis"
+          git push --force origin analysis-review
