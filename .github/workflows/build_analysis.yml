@@ -21,12 +21,12 @@ jobs:
           python-version: "3.13"
 
       - name: Install packages
-        run: python -m pip install -r analysis/requirements.txt
+        run: python -m pip install -r requirements.txt
 
       - name: 1. Rebuild Singapore trade data (adds Taiwan)
         env:
           COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
-        run: python analysis/1_singapore_trade.py
+        run: python 1_singapore_trade.py
 
       - name: Download CEPII data
         env:
@@ -52,17 +52,17 @@ jobs:
           get Gravity_csv_V202211.zip https://www.cepii.fr/DATA_DOWNLOAD/gravity/data/Gravity_csv_V202211.zip
 
       - name: 2. Build world trade panel
-        run: python analysis/2_world_panel.py
+        run: python 2_world_panel.py
 
       - name: 3. Network analysis
-        run: python analysis/3_network.py
+        run: python 3_network.py
 
       - name: 4. Gravity model
-        run: python analysis/4_gravity.py
+        run: python 4_gravity.py
 
       - name: Save results to the review branch (live site is not touched)
         run: |
-          cp analysis/page/index.html index.html
+          cp dashboard_page.html index.html
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B analysis-review
