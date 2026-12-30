@@ -23,44 +23,74 @@ def tidy(fit):
             for v in X if v in t.index}
 
 
-def demean(M, groups, tol=1e-9, max_iter=3000):
-    """Sweep out several sets of fixed effects by alternating projections."""
-    M = M.copy()
-    counts = [np.bincount(g) for g in groups]
-    for _ in range(max_iter):
-        biggest = 0.0
-        for g, n in zip(groups, counts):
-            means = np.column_stack(
-                [np.bincount(g, M[:, c]) / n for c in range(M.shape[1])])
-            M -= means[g]
-            biggest = max(biggest, np.abs(means).max())
-        if biggest < tol:
-            return M
-    raise RuntimeError("fixed effects did not converge")
+def make_sweeper(d):
+    """Return a function that removes exporter-year and importer-year effects.
+
+    Each year is separate, so the projection is exact and small.
+    """
+    blocks = []
+    for _, rows in d.groupby("year").indices.items():
+        o = pd.factorize(d.iso_o.to_numpy()[rows])[0]
+        m = pd.factorize(d.iso_d.to_numpy()[rows])[0]
+        n = o.max() + 1
+        k = n + m.max() + 1
+        cross = np.zeros((k, k))
+        np.add.at(cross, (o, o), 1)
+        np.add.at(cross, (n + m, n + m), 1)
+        np.add.at(cross, (o, n + m), 1)
+        np.add.at(cross, (n + m, o), 1)
+        blocks.append((rows, o, n + m, k, np.linalg.pinv(cross,
+                                                       hermitian=True)))
+
+    def sweep(M):
+        out = M.copy()
+        for rows, o, m, k, inv in blocks:
+            tot = np.zeros((k, M.shape[1]))
+            np.add.at(tot, o, M[rows])
+            np.add.at(tot, m, M[rows])
+            fe = inv @ tot
+            out[rows] -= fe[o] + fe[m]
+        return out
+    return sweep
 
 
 def gamma_pml(d):
     """Gamma PML, log link, two-way fixed effects, clustered by pair."""
-    y = d.usd.to_numpy() / d.usd[d.usd > 0].mean()
+    y = d.usd.to_numpy() / d.usd.mean()
     x = d[X].to_numpy(float)
-    groups = [pd.factorize(d[c])[0] for c in ("exp_year", "imp_year")]
-    mu = (y + y.mean()) / 2
-    beta = np.zeros(len(X))
-    for _ in range(300):
-        eta = np.log(mu)
-        z = eta + (y - mu) / mu
-        dm = demean(np.column_stack([z, x]), groups, tol=1e-7)
-        zt, xt = dm[:, 0], dm[:, 1:]
-        new = np.linalg.lstsq(xt, zt, rcond=None)[0]
-        eta = z - (zt - xt @ new)
-        mu = np.exp(np.clip(eta, -30, 30))
-        step, beta = np.abs(new - beta).max(), new
-        if step < 1e-6:
+    sweep = make_sweeper(d)
+    xt = sweep(x)
+    bread = np.linalg.inv(xt.T @ xt)
+
+    def fit(z):                       # least squares with fixed effects
+        zt = sweep(z[:, None])[:, 0]
+        beta = bread @ (xt.T @ zt)
+        return beta, z - (zt - xt @ beta)
+
+    def loss(eta):
+        r = np.log(y) - eta
+        return np.sum(np.exp(np.minimum(r, 700)) - r)
+
+    beta, eta = fit(np.log(y))        # start from OLS
+    current = loss(eta)
+    for _ in range(1000):
+        r = y * np.exp(-eta)
+        new_beta, target = fit(eta + r - 1)
+        # Never move a prediction by more than e^3 at once, then shorten
+        # the step until it improves.
+        step = min(1.0, 3 / np.abs(target - eta).max())
+        while loss(eta + step * (target - eta)) > current and step > 1e-8:
+            step /= 2
+        eta = eta + step * (target - eta)
+        updated = loss(eta)
+        done = np.abs(new_beta - beta).max() < 1e-5 and \
+            abs(current - updated) < 1e-9 * abs(current)
+        beta, current = new_beta, updated
+        if done:
             break
     else:
         raise RuntimeError("did not converge")
-    bread = np.linalg.inv(xt.T @ xt)
-    score = pd.DataFrame(xt * ((y - mu) / mu)[:, None]).groupby(
+    score = pd.DataFrame(xt * (y * np.exp(-eta) - 1)[:, None]).groupby(
         d.pair.to_numpy()).sum().to_numpy()
     se = np.sqrt(np.diag(bread @ (score.T @ score) @ bread))
     return {v: [round(float(b), 3), round(float(s), 3)]
@@ -74,7 +104,7 @@ def main():
     out = {"years": sorted(int(y) for y in p.year.unique()), "names": {},
            "gravity_last_year": int(
                (WORK / "gravity_last_year.txt").read_text()),
-           "models": {}, "distance_by_year": {}, "singapore": {}}
+           "codes": {}, "models": {}, "distance_by_year": {}, "singapore": {}}
 
     for b in BASKETS:
         d = p[p.basket == b].copy()
@@ -93,7 +123,7 @@ def main():
             models["Gamma"] = gamma_pml(pos.reset_index(drop=True))
         except (RuntimeError, np.linalg.LinAlgError) as exc:
             models["Gamma"] = None
-            print("Gamma PML:", exc)
+            add_summary(f"Gamma PML failed for {b}: {exc}")
         out["models"][b] = {"estimates": models, "n_ppml": int(ppml._N),
                             "n_positive": int(ols._N),
                             "share_zero": round(float((d.usd == 0).mean()), 3)}
@@ -129,6 +159,9 @@ def main():
                  for m in models.values()]
             add_summary(f"| {v} | " + " | ".join(c) + " |")
         add_summary("")
+
+    codes = dict(zip(t.iso_o, t.code_o)) | dict(zip(t.iso_d, t.code_d))
+    out["codes"] = {n: int(codes[n]) for n in out["names"]}
 
     (DATA / "gravity.json").write_text(
         json.dumps(out, ensure_ascii=False, separators=(",", ":")),

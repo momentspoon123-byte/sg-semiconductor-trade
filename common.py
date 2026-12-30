@@ -18,6 +18,9 @@ TAIWAN = "Taiwan (Comtrade: Other Asia, nes)"
 # dropped from the original dashboard as "unresolved".
 COMTRADE_NAMES = {
     490: TAIWAN, 251: "France", 757: "Switzerland", 579: "Norway",
+    527: "Oceania, not specified", 568: "Other Europe, not specified",
+    577: "Other Africa, not specified",
+    637: "North and Central America, not specified",
     842: "United States", 699: "India",
 }
 

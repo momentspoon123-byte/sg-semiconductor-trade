@@ -21,6 +21,14 @@ def member(z, *needles):
     return sorted(hits)
 
 
+def fix_text(s):
+    """Repair accents that were garbled in the source file."""
+    try:
+        return s.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return s
+
+
 def load_baci(path):
     codes, parts = {int(c) for c in BASKET_OF}, []
     with zipfile.ZipFile(path) as z:
@@ -43,6 +51,7 @@ def load_baci(path):
     d = d.groupby(["t", "basket", "i", "j"], as_index=False).usd.sum()
     cc = cc[[num, iso, name]].set_axis(["code", "iso3", "name"], axis=1)
     cc["code"] = cc.code.astype(int)
+    cc["name"] = cc["name"].map(fix_text)
     # BACI records Taiwan as code 490 "Other Asia, nes".
     cc.loc[cc.code == 490, ["iso3", "name"]] = ["TWN", TAIWAN]
     cc.loc[cc.code == 410, "name"] = "South Korea"
@@ -54,6 +63,7 @@ def load_baci(path):
     if missing:
         sys.exit(f"BACI country codes without a name: {missing}")
     for s, c in (("o", "i"), ("d", "j")):
+        d["code_" + s] = d[c]
         d["iso_" + s] = d[c].map(cc.iso3)
         d["name_" + s] = d[c].map(cc.name)
     return d.rename(columns={"t": "year"}).drop(columns=["i", "j"])
