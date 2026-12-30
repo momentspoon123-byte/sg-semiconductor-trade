@@ -60,6 +60,19 @@ jobs:
       - name: 4. Gravity model
         run: python 4_gravity.py
 
+      # The hub view is an extra. If it fails, everything above still publishes
+      # and the page simply leaves out the switch between views.
+      - name: 5. Hub view (optional extra)
+        id: hub
+        continue-on-error: true
+        timeout-minutes: 45
+        env:
+          COMTRADE_API_KEY: ${{ secrets.COMTRADE_API_KEY }}
+        run: |
+          python 5_hub_trade.py
+          python 3_network.py hub
+          python 4_gravity.py hub
+
       - name: Save results to the review branch (live site is not touched)
         run: |
           cp dashboard_page.html index.html
@@ -67,5 +80,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B analysis-review
           git add index.html data/dashboard_trade_data.json data/network.json data/gravity.json
+          if [ "${{ steps.hub.outcome }}" = "success" ]; then
+            git add data/network_hub.json data/gravity_hub.json data/two_sides.json
+          else
+            echo "::warning::The hub view failed, so only the producer view was saved."
+          fi
           git commit -m "Add Taiwan, network and gravity analysis"
           git push --force origin analysis-review
