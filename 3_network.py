@@ -3,6 +3,7 @@
 Countries are nodes; each export flow is a directed link weighted by US$.
 """
 import json
+import sys
 
 import networkx as nx
 import pandas as pd
@@ -10,6 +11,7 @@ import pandas as pd
 from common import BASKETS, DATA, WORK, add_summary
 
 MIN_LINK = 1_000_000       # ignore links under US$1m (reporting noise)
+VIEW = "_hub" if "hub" in sys.argv[1:] else ""   # which data to use
 NODES_SHOWN, LINKS_SHOWN = 20, 60
 
 
@@ -39,11 +41,11 @@ def measure(t):
 
 
 def main():
-    t = pd.read_pickle(WORK / "trade.pkl")
+    t = pd.read_pickle(WORK / f"trade{VIEW}.pkl")
     names = dict(zip(t.iso_o, t.name_o)) | dict(zip(t.iso_d, t.name_d))
     out = {"years": sorted(int(y) for y in t.year.unique()), "names": {},
            "min_link_usd": MIN_LINK, "slices": {}}
-    add_summary("## 3. Network\n\nSingapore's rank in the core network\n\n"
+    add_summary(f"## Network {VIEW or '_producer'}\n\nSingapore's rank in the core network\n\n"
                 "| Year | Exports | Imports | PageRank | Betweenness |\n"
                 "|---|---|---|---|---|")
     for b in BASKETS:
@@ -72,7 +74,7 @@ def main():
                 add_summary(f"| {y} | {q.rank_exports:.0f} | "
                             f"{q.rank_imports:.0f} | {q.rank_pagerank:.0f} | "
                             f"{q.rank_betweenness:.0f} |")
-    (DATA / "network.json").write_text(
+    (DATA / f"network{VIEW}.json").write_text(
         json.dumps(out, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8")
 

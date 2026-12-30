@@ -95,13 +95,8 @@ def load_gravity(path, years):
     return pd.concat([g, *extra]), last
 
 
-def main():
-    WORK.mkdir(exist_ok=True)
-    trade = load_baci(next(SOURCE.glob("BACI_HS12*.zip")))
-    years = sorted(trade.year.unique())
-    grav, last = load_gravity(next(SOURCE.glob("Gravity*.zip")), years)
-    trade.to_pickle(WORK / "trade.pkl")
-
+def build_panel(trade, grav):
+    """Every possible country pair, with distances and other links."""
     out = []
     known = set(grav.iso_o) & set(grav.iso_d)
     for (y, b), t in trade.groupby(["year", "basket"]):
@@ -118,6 +113,18 @@ def main():
     for c in ("contig", "comlang_off", "rta"):
         p[c] = p[c].fillna(0)
     p["ln_dist"] = np.log(p.dist)
+    return p
+
+
+def main():
+    WORK.mkdir(exist_ok=True)
+    trade = load_baci(next(SOURCE.glob("BACI_HS12*.zip")))
+    years = sorted(trade.year.unique())
+    grav, last = load_gravity(next(SOURCE.glob("Gravity*.zip")), years)
+    trade.to_pickle(WORK / "trade.pkl")
+
+    grav.to_pickle(WORK / "gravity.pkl")
+    p = build_panel(trade, grav)
     p.to_pickle(WORK / "panel.pkl")
 
     kept = p.usd.sum() / trade.usd.sum()

@@ -5,6 +5,7 @@ following Head & Mayer (2014) and Anderson (2011). OLS in logs and Gamma PML
 are reported alongside, as Head & Mayer recommend.
 """
 import json
+import sys
 
 import numpy as np
 import pandas as pd
@@ -12,6 +13,7 @@ import pyfixest as pf
 
 from common import BASKETS, DATA, WORK, add_summary
 
+VIEW = "_hub" if "hub" in sys.argv[1:] else ""   # which data to use
 X = ["ln_dist", "contig", "comlang_off", "rta"]
 RHS = " + ".join(X)
 
@@ -98,8 +100,8 @@ def gamma_pml(d):
 
 
 def main():
-    p = pd.read_pickle(WORK / "panel.pkl")
-    t = pd.read_pickle(WORK / "trade.pkl")
+    p = pd.read_pickle(WORK / f"panel{VIEW}.pkl")
+    t = pd.read_pickle(WORK / f"trade{VIEW}.pkl")
     names = dict(zip(t.iso_o, t.name_o)) | dict(zip(t.iso_d, t.name_d))
     out = {"years": sorted(int(y) for y in p.year.unique()), "names": {},
            "gravity_last_year": int(
@@ -152,7 +154,7 @@ def main():
                     for r in q.to_dict("records")]
                 out["names"].update({n: names[n] for n in q[other]})
 
-        add_summary(f"## 4. Gravity: {b}\n\n| Variable | PPML | OLS | Gamma |"
+        add_summary(f"## Gravity {VIEW or '_producer'}: {b}\n\n| Variable | PPML | OLS | Gamma |"
                     "\n|---|---|---|---|")
         for v in X:
             c = [f"{m[v][0]:.2f} ({m[v][1]:.2f})" if m and v in m else "n/a"
@@ -163,7 +165,7 @@ def main():
     codes = dict(zip(t.iso_o, t.code_o)) | dict(zip(t.iso_d, t.code_d))
     out["codes"] = {n: int(codes[n]) for n in out["names"]}
 
-    (DATA / "gravity.json").write_text(
+    (DATA / f"gravity{VIEW}.json").write_text(
         json.dumps(out, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8")
 
